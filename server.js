@@ -804,7 +804,15 @@ io.on('connection',socket=>{
   }
   for(const match of matches.values()){
    const slot=match.players.indexOf(socket.id);
-   if(slot>=0)io.to(match.id).emit('match:presence',{players:match.players.map(Boolean),disconnectedSlot:slot});
+   if(slot>=0){
+    const room=getRoom(match.code);
+    // ALTERADO AQUI - no 1x1, a saída de um participante encerra a partida por desistência e registra o adversário como vencedor.
+    if(room?.oneOnOne&&match.started&&!match.ended){
+     finishMatchByInactivity(match,slot);
+    }else{
+     io.to(match.id).emit('match:presence',{players:match.players.map(Boolean),disconnectedSlot:slot});
+    }
+   }
   }
  });
 });
